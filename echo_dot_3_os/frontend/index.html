@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoOS Dot 3 — Console Local</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar / Navegação Principal -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-orb" aria-hidden="true"></div>
+        <div>
+          <div class="brand-title">EchoOS Dot 3</div>
+          <div class="brand-sub">LOCAL • 127.0.0.1:28931</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="Seções do sistema">
+        <button class="nav-item active" type="button" role="tab" aria-selected="true" data-tab="console">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Console Echo</span>
+        </button>
+
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-tab="voice">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" />
+          </svg>
+          <span>Voz &amp; Assistente</span>
+        </button>
+
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-tab="protocols">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.5" />
+            <circle cx="5" cy="19" r="2.5" />
+            <circle cx="19" cy="19" r="2.5" />
+            <path d="M10.5 7.2 6.4 16.7M13.5 7.2l4.1 9.5M7.5 19h9" />
+          </svg>
+          <span>Protocolos</span>
+        </button>
+
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-tab="ota">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16" />
+          </svg>
+          <span>OTA Dinâmico</span>
+        </button>
+
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-tab="rea">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h10" />
+            <circle cx="18" cy="18" r="3" />
+          </svg>
+          <span>Inspetor REA</span>
+        </button>
+
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-tab="doctor">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 12h4l2.5-6 5 12 2.5-6H21" />
+          </svg>
+          <span>Rotinas &amp; Doctor</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="conn-pill" id="sseStatusPill">
+          <span class="dot" id="sseDot"></span>
+          <span id="sseStatusText">Conectando SSE...</span>
+        </div>
+        <div class="conn-pill">
+          <span class="mono muted-text" id="activeProfileBadge">Perfil: —</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Coluna Principal -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="pageTitle">Console Echo</h1>
+          <span class="badge info" id="backendStateBadge">Iniciando</span>
+          <span class="badge" id="pairStatusBadge">Não pareado</span>
+        </div>
+        <div class="topbar-actions">
+          <label class="muted-text" for="profileSelect">Perfil:</label>
+          <select id="profileSelect" style="width:auto; min-width:190px;" aria-label="Selecionar perfil de hardware">
+            <option value="sim_desktop">sim_desktop (Simulador)</option>
+            <option value="donut_d9n29t">donut_d9n29t (D9N29T)</option>
+            <option value="crumpet_c78mp8">crumpet_c78mp8 (C78MP8 — não validado)</option>
+          </select>
+
+          <button class="btn btn-sm" type="button" id="toggleChimeBtn" title="Ativar/desativar sons acústicos locais">
+            Sons: ON
+          </button>
+
+          <button class="btn btn-primary btn-sm" type="button" id="pairPhysicalBtn" title="Simula pressionar o botão Action por 3 segundos para pareamento físico">
+            Parear (Action 3s)
+          </button>
+        </div>
+      </header>
+
+      <!-- Banner explícito de bloqueio para C78MP8 (crumpet) -->
+      <div class="unsupported-banner" id="crumpetBanner" role="alert" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2" style="flex-shrink:0;margin-top:2px" aria-hidden="true">
+          <path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        </svg>
+        <div>
+          <strong>PERFIL NÃO SUPORTADO: C78MP8 (crumpet) — BLOQUEADO / NÃO VALIDADO</strong>
+          <span>
+            No inventário oficial de referência (<code>echo-dot-assist/devices/MODELS.md</code>), o modelo <code>C78MP8 (crumpet)</code>
+            consta como <b>não suportado / sem exploit público conhecido</b>. Não assuma equivalência com <code>D9N29T (donut)</code>:
+            endereços I2C, amplificador, sensores, boot chain e firmware diferem ou não foram validados. Flash e desbloqueio permanecem desabilitados.
+          </span>
+        </div>
+      </div>
+
+      <main class="content">
+        <!-- =================== ABA 1: CONSOLE ECHO =================== -->
+        <section class="tab-panel active" id="tab-console" aria-label="Console de Hardware Echo Dot 3">
+          <div class="grid-console">
+            <!-- Esquerda: Hardware Virtual -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Hardware Virtual — Echo Dot 3</h2>
+                  <p class="card-sub">Anel difusor de 12 LEDs RGB • LED 0 no topo (sentido horário)</p>
+                </div>
+                <span class="badge ok" id="hwNightBadge">Modo Dia</span>
+              </div>
+
+              <div class="ring-stage">
+                <div class="ring-wrap">
+                  <canvas id="echoRingCanvas" width="420" height="420" aria-label="Anel luminoso de 12 LEDs RGB do Echo Dot 3"></canvas>
+                </div>
+
+                <!-- 4 Botões Físicos -->
+                <div class="hw-buttons" aria-label="Botões físicos do Echo Dot 3">
+                  <button class="hw-btn" type="button" data-hw-btn="action" title="Clique, duplo clique ou segurar">
+                    <span class="hw-btn-glyph">○</span>
+                    <span class="hw-btn-lbl">Action</span>
+                  </button>
+                  <button class="hw-btn" type="button" data-hw-btn="mute" id="hwMuteBtn" title="Latch físico gpio-privacy">
+                    <span class="hw-btn-glyph">⊘</span>
+                    <span class="hw-btn-lbl">Mute</span>
+                  </button>
+                  <button class="hw-btn" type="button" data-hw-btn="vol_up">
+                    <span class="hw-btn-glyph">+</span>
+                    <span class="hw-btn-lbl">Vol+</span>
+                  </button>
+                  <button class="hw-btn" type="button" data-hw-btn="vol_down">
+                    <span class="hw-btn-glyph">−</span>
+                    <span class="hw-btn-lbl">Vol−</span>
+                  </button>
+                </div>
+
+                <div class="hw-gesture-row">
+                  <label class="muted-text" for="btnGestureSelect">Gesto do botão:</label>
+                  <select id="btnGestureSelect" style="width:auto; min-width:150px;">
+                    <option value="click">Clique simples (click)</option>
+                    <option value="double">Duplo clique (double)</option>
+                    <option value="hold">Segurar 3s (hold)</option>
+                  </select>
+                  <button class="btn btn-sm" type="button" id="testChimeBtn">Ouvir chime</button>
+                </div>
+
+                <div class="inline-row" style="width:100%; justify-content:space-between;">
+                  <span class="muted-text">Último botão: <code id="lastButtonText">—</code></span>
+                  <span class="muted-text">Ring FPS: <code id="ringSourceText">local/sync</code></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Direita: Controles de Áudio, Sensores, Anel e Microfones -->
+            <div class="stack">
+              <!-- Áudio e Sensores -->
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Áudio &amp; TAS2770</h2>
+                      <p class="card-sub">Controle de saída 48 kHz / Voz 16 kHz</p>
+                    </div>
+                    <span class="badge info mono" id="volumeValueBadge">50%</span>
+                  </div>
+
+                  <div class="stack" style="gap:12px;">
+                    <div>
+                      <div class="slider-head">
+                        <span>Volume Principal</span>
+                        <span class="mono" id="volumeLabel">50%</span>
+                      </div>
+                      <input type="range" id="volumeSlider" min="0" max="100" value="50" />
+                    </div>
+
+                    <div>
+                      <div class="slider-head">
+                        <span>Brilho do Anel</span>
+                        <span class="mono" id="brightnessLabel">85%</span>
+                      </div>
+                      <input type="range" id="brightnessSlider" min="5" max="100" value="85" />
+                    </div>
+
+                    <div class="switch-row">
+                      <div class="switch-meta">
+                        <strong>Não Perturbe (DND)</strong>
+                        <span>Silencia notificações não urgentes</span>
+                      </div>
+                      <label class="toggle">
+                        <input type="checkbox" id="dndToggle" />
+                        <span class="toggle-slider"></span>
+                      </label>
+                    </div>
+
+                    <div class="switch-row">
+                      <div class="switch-meta">
+                        <strong>EQ Clareza Vocal</strong>
+                        <span>Compensa resposta acima de 900 Hz</span>
+                      </div>
+                      <label class="toggle">
+                        <input type="checkbox" id="eqClarityToggle" />
+                        <span class="toggle-slider"></span>
+                      </label>
+                    </div>
+
+                    <div class="switch-row">
+                      <div class="switch-meta">
+                        <strong>TAS2770 Boost (+2 dB)</strong>
+                        <span>Ganho extra seguro (donut_d9n29t)</span>
+                      </div>
+                      <label class="toggle">
+                        <input type="checkbox" id="tasBoostToggle" />
+                        <span class="toggle-slider"></span>
+                      </label>
+                    </div>
+
+                    <div class="switch-row">
+                      <div class="switch-meta">
+                        <strong>Audio Ducking</strong>
+                        <span>Reduz música durante resposta de voz</span>
+                      </div>
+                      <label class="toggle">
+                        <input type="checkbox" id="duckingToggle" />
+                        <span class="toggle-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sensores Ambientais -->
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Sensores (TSL2572 &amp; Térmico)</h2>
+                      <p class="card-sub">Histerese noite: entra &lt;15 lx / sai &gt;30 lx (5s)</p>
+                    </div>
+                    <span class="badge mono" id="thermalBadge">44 °C</span>
+                  </div>
+
+                  <div class="stack" style="gap:14px;">
+                    <div>
+                      <div class="slider-head">
+                        <span>TSL2572 Luminosidade (Lux)</span>
+                        <span class="mono" id="luxLabel">120 lx</span>
+                      </div>
+                      <input type="range" id="luxSlider" min="0" max="400" value="120" />
+                      <div class="muted-text" style="margin-top:4px;" id="hysteresisHint">
+                        Faixa de histerese: 15–30 lx mantém o estado anterior.
+                      </div>
+                    </div>
+
+                    <div>
+                      <div class="slider-head">
+                        <span>Termistor <code>mtktscpu</code> (°C)</span>
+                        <span class="mono" id="tempLabel">44 °C</span>
+                      </div>
+                      <input type="range" id="tempSlider" min="25" max="95" value="44" />
+                    </div>
+
+                    <div class="grid-2" style="gap:10px;">
+                      <div class="kpi">
+                        <div class="kpi-label">Modo Luz</div>
+                        <div class="kpi-val" id="kpiNightMode" style="font-size:15px;">DIA</div>
+                        <div class="kpi-sub">TSL2572 calibrated</div>
+                      </div>
+                      <div class="kpi">
+                        <div class="kpi-label">Privacidade</div>
+                        <div class="kpi-val" id="kpiMuteState" style="font-size:15px;">ABERTO</div>
+                        <div class="kpi-sub">gpio-privacy latch</div>
+                      </div>
+                    </div>
+
+                    <div class="kpi">
+                      <div class="kpi-label">Perfil de Hardware Ativo</div>
+                      <div class="kpi-val" id="kpiProfileName" style="font-size:14px;">sim_desktop</div>
+                      <div class="kpi-sub" id="kpiProfileMeta">Emulador desktop seguro (sem flash)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Padrões do Anel & Beamforming -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Padrões do Anel RGB &amp; Direção Beamforming</h2>
+                    <p class="card-sub">Clique em qualquer estado para testar o difusor de 12 LEDs e enviar para <code>/api/hal/ring</code></p>
+                  </div>
+                  <div class="inline-row">
+                    <label class="muted-text" for="beamSlider">beam_index:</label>
+                    <input type="range" id="beamSlider" min="0" max="11" value="10" style="width:110px;" />
+                    <span class="badge info mono" id="beamLabel">10</span>
+                  </div>
+                </div>
+
+                <div class="pattern-grid" id="patternGrid"></div>
+              </div>
+
+              <!-- Radar 4 Microfones -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Array de 4 Microfones / Beamforming</h2>
+                    <p class="card-sub">Emulação TI TLV320AIC3101 (0-0018 / 0-001a) • Captura 16 kHz</p>
+                  </div>
+                  <span class="badge ok" id="micArrayBadge">Ativo</span>
+                </div>
+                <div class="mic-radar-box">
+                  <canvas id="micRadarCanvas" width="180" height="180" aria-label="Radar direcional dos 4 microfones"></canvas>
+                  <div class="mic-bars" id="micBars">
+                    <div class="mic-bar-row"><span>MIC 0</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span class="val">0%</span></div>
+                    <div class="mic-bar-row"><span>MIC 1</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span class="val">0%</span></div>
+                    <div class="mic-bar-row"><span>MIC 2</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span class="val">0%</span></div>
+                    <div class="mic-bar-row"><span>MIC 3</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span class="val">0%</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== ABA 2: VOZ & ASSISTENTE =================== -->
+        <section class="tab-panel" id="tab-voice" aria-label="Assistente de Voz Local">
+          <!-- Card ActionGuard -->
+          <div class="guard-alert" id="actionGuardCard" hidden>
+            <div class="card-header" style="margin-bottom:8px;">
+              <div>
+                <h2 class="card-title" style="color:#fde68a;">Confirmação Obrigatória — ActionGuard</h2>
+                <p class="card-sub" style="color:#fef3c7;">Uma ação sensível foi interceptada pelo guarda de segurança antes da execução.</p>
+              </div>
+              <span class="badge warn mono" id="guardActionId">ID: —</span>
+            </div>
+            <p id="guardDescription" style="margin:6px 0 12px;"></p>
+            <div class="inline-row">
+              <button class="btn btn-ok" type="button" id="guardApproveBtn">Confirmar ("Sim")</button>
+              <button class="btn btn-danger" type="button" id="guardDenyBtn">Recusar ("Não")</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Esquerda: Wake Word & Conversa -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Assistente Local &amp; Histórico</h2>
+                  <p class="card-sub">Camadas: L0 Offline • L1 LAN • L2 Nuvem (opcional)</p>
+                </div>
+                <span class="badge info" id="wakeStateBadge">Aguardando Wake Word</span>
+              </div>
+
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="field">
+                  <label for="wakeEngineSelect">Engine Wake Word</label>
+                  <select id="wakeEngineSelect">
+                    <option value="microwakeword">microWakeWord (local)</option>
+                    <option value="openwakeword">openWakeWord (Wyoming)</option>
+                    <option value="porcupine">Porcupine (simulado)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="wakeWordSelect">Palavra de ativação</label>
+                  <select id="wakeWordSelect">
+                    <option value="alexa">Alexa</option>
+                    <option value="echo">Echo</option>
+                    <option value="hey_liana">Hey Liana</option>
+                    <option value="hey_jarvis">Hey Jarvis</option>
+                    <option value="computador">Computador</option>
+                  </select>
+                </div>
+                <div class="field" style="justify-content:flex-end;">
+                  <button class="btn btn-primary" type="button" id="wakeTriggerBtn">Acordar (Wake Word)</button>
+                </div>
+              </div>
+
+              <div class="chat-feed" id="chatFeed" aria-live="polite">
+                <div class="empty-state">Nenhuma interação registrada ainda. Acorde o dispositivo ou envie um comando abaixo.</div>
+              </div>
+
+              <form class="voice-composer" id="voiceForm">
+                <input type="text" id="voiceInput" placeholder='Ex: "Que horas são?", "Timer de 5 minutos", "Ligar modo noite"...' autocomplete="off" />
+                <button class="btn btn-icon" type="button" id="webSpeechBtn" title="Usar microfone do navegador (Web Speech API)">🎙️</button>
+                <button class="btn btn-primary" type="submit">Enviar</button>
+              </form>
+              <div class="muted-text" style="margin-top:6px;" id="speechSupportHint">Verificando suporte a Web Speech API...</div>
+            </div>
+
+            <!-- Direita: Timers & Alarmes -->
+            <div class="stack">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Timers Ativos</h2>
+                    <p class="card-sub">Contagem regressiva em tempo real sincronizada com <code>/api/timers</code></p>
+                  </div>
+                </div>
+                <form class="form-grid" id="timerForm" style="margin-bottom:12px;">
+                  <div class="field">
+                    <label for="timerLabel">Rótulo</label>
+                    <input type="text" id="timerLabel" placeholder="Ex: Café" value="Timer" />
+                  </div>
+                  <div class="field">
+                    <label for="timerSeconds">Duração (seg)</label>
+                    <input type="number" id="timerSeconds" min="5" max="86400" value="60" />
+                  </div>
+                  <div class="field" style="justify-content:flex-end;">
+                    <button class="btn btn-primary" type="submit">Iniciar Timer</button>
+                  </div>
+                </form>
+                <div class="item-list" id="timersList">
+                  <div class="empty-state">Nenhum timer ativo.</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Alarmes Locais</h2>
+                    <p class="card-sub">Persistidos no backend local (<code>/api/alarms</code>)</p>
+                  </div>
+                </div>
+                <form class="form-grid" id="alarmForm" style="margin-bottom:12px;">
+                  <div class="field">
+                    <label for="alarmTime">Horário</label>
+                    <input type="time" id="alarmTime" value="07:30" required />
+                  </div>
+                  <div class="field">
+                    <label for="alarmLabel">Descrição</label>
+                    <input type="text" id="alarmLabel" placeholder="Ex: Acordar" value="Alarme" />
+                  </div>
+                  <div class="field" style="justify-content:flex-end;">
+                    <button class="btn btn-primary" type="submit">Criar Alarme</button>
+                  </div>
+                </form>
+                <div class="item-list" id="alarmsList">
+                  <div class="empty-state">Nenhum alarme cadastrado.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== ABA 3: PROTOCOLOS & MULTIROOM =================== -->
+        <section class="tab-panel" id="tab-protocols" aria-label="Protocolos e Multiroom">
+          <div class="grid-3" id="protocolCards" style="margin-bottom:18px;">
+            <div class="empty-state">Carregando estado dos protocolos...</div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Sendspin Kalman Drift -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Sendspin Multiroom — Filtro de Kalman</h2>
+                  <p class="card-sub">Porta <code>28928</code> • Compensação de clock e drift entre Echos</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="sendspinSyncBtn">Executar Sync</button>
+              </div>
+              <div class="kalman-wrap" style="margin-bottom:12px;">
+                <canvas id="kalmanCanvas" width="520" height="165" aria-label="Gráfico de drift do filtro de Kalman"></canvas>
+              </div>
+              <div class="grid-3" style="gap:10px;">
+                <div class="kpi">
+                  <div class="kpi-label">Offset Estimado</div>
+                  <div class="kpi-val" id="kalmanOffset">—</div>
+                </div>
+                <div class="kpi">
+                  <div class="kpi-label">Drift</div>
+                  <div class="kpi-val" id="kalmanDrift">—</div>
+                </div>
+                <div class="kpi">
+                  <div class="kpi-label">RTT LAN</div>
+                  <div class="kpi-val" id="kalmanRtt">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Arbitragem LAN UDP 28930 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Arbitragem Wake Word LAN (UDP 28930)</h2>
+                  <p class="card-sub">Simule múltiplos Echo Dots ouvindo "Alexa" simultaneamente para ver qual vence</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="runArbitrateBtn">Simular Eleição</button>
+              </div>
+
+              <div class="grid-3" style="gap:10px; margin-bottom:12px;">
+                <div class="field">
+                  <label for="arbSala">Sala (RMS dB)</label>
+                  <input type="number" id="arbSala" min="-80" max="0" value="-18" />
+                </div>
+                <div class="field">
+                  <label for="arbCozinha">Cozinha (RMS dB)</label>
+                  <input type="number" id="arbCozinha" min="-80" max="0" value="-27" />
+                </div>
+                <div class="field">
+                  <label for="arbQuarto">Quarto (RMS dB)</label>
+                  <input type="number" id="arbQuarto" min="-80" max="0" value="-36" />
+                </div>
+              </div>
+
+              <div id="arbitrateResult" class="empty-state">Clique em "Simular Eleição" para enviar os candidatos ao endpoint <code>/api/protocols/arbitrate</code>.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== ABA 4: OTA DINÂMICO =================== -->
+        <section class="tab-panel" id="tab-ota" aria-label="Servidor OTA Dinâmico">
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Cliente OTA Dinâmico (<code>GET /ota/package</code>)</h2>
+                  <p class="card-sub">Padrão ETag / <code>If-None-Match</code> → <code>200 OK</code> vs <code>304 Not Modified</code> (ref. amazon-cloudfront-dynamic-ota)</p>
+                </div>
+                <span class="badge mono" id="otaHttpBadge">HTTP —</span>
+              </div>
+
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="field">
+                  <label for="otaProfileSelect">profile</label>
+                  <select id="otaProfileSelect">
+                    <option value="sim_desktop">sim_desktop</option>
+                    <option value="donut_d9n29t">donut_d9n29t</option>
+                    <option value="crumpet_c78mp8">crumpet_c78mp8</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="otaChannelSelect">channel</label>
+                  <select id="otaChannelSelect">
+                    <option value="stable">stable</option>
+                    <option value="beta">beta</option>
+                    <option value="nightly">nightly</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="otaPayloadSelect">payloadType</label>
+                  <select id="otaPayloadSelect">
+                    <option value="metadataOnly">metadataOnly</option>
+                    <option value="fullpayload">fullpayload</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom:12px;">
+                <label for="otaIfNoneMatch">Header <code>If-None-Match</code> (ETag)</label>
+                <div class="inline-row" style="flex-wrap:nowrap;">
+                  <input type="text" id="otaIfNoneMatch" placeholder='Deixe vazio para 200 ou cole o ETag para testar 304' class="mono" />
+                  <button class="btn btn-sm" type="button" id="otaClearEtagBtn">Limpar</button>
+                </div>
+              </div>
+
+              <div class="inline-row" style="margin-bottom:12px;">
+                <button class="btn btn-primary" type="button" id="otaFetchPkgBtn">Consultar GET /ota/package</button>
+                <button class="btn" type="button" id="otaCheckBtn">POST /api/ota/check</button>
+              </div>
+
+              <pre class="code-box" id="otaResponseBox">Aguardando consulta OTA...</pre>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Máquina de Estados &amp; Validação HMAC-SHA256</h2>
+                  <p class="card-sub">Simulação segura local — nenhuma gravação real em partição física</p>
+                </div>
+                <span class="badge info mono" id="otaFsmBadge">IDLE</span>
+              </div>
+
+              <div class="fsm-track" id="otaFsmTrack" aria-label="Estados da atualização OTA">
+                <span class="fsm-step" data-fsm="STAGED">STAGED</span>
+                <span class="fsm-arrow">→</span>
+                <span class="fsm-step" data-fsm="VERIFYING_SIG">VERIFYING_SIG</span>
+                <span class="fsm-arrow">→</span>
+                <span class="fsm-step" data-fsm="AWAITING_HEALTH">AWAITING_HEALTH</span>
+                <span class="fsm-arrow">→</span>
+                <span class="fsm-step" data-fsm="COMMITTED">COMMITTED</span>
+                <span class="fsm-arrow">|</span>
+                <span class="fsm-step" data-fsm="ROLLBACK">ROLLBACK</span>
+              </div>
+
+              <div class="switch-row" style="margin-bottom:12px;">
+                <div class="switch-meta">
+                  <strong>Simular assinatura adulterada</strong>
+                  <span>Força falha HMAC-SHA256 para validar transição → ROLLBACK</span>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="otaTamperToggle" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="inline-row" style="margin-bottom:12px;">
+                <button class="btn btn-primary" type="button" id="otaSimulateBtn">Validar HMAC &amp; Simular OTA</button>
+                <button class="btn" type="button" id="otaRefreshStatusBtn">Atualizar Status</button>
+              </div>
+
+              <pre class="code-box" id="otaStatusBox">Carregando status OTA...</pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Histórico de Consultas e Pacotes OTA</h2>
+                <p class="card-sub">Registro local das respostas HTTP 200 / 304 e simulações executadas</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Horário</th>
+                    <th>Endpoint / Ação</th>
+                    <th>Status</th>
+                    <th>ETag</th>
+                    <th>Observação</th>
+                  </tr>
+                </thead>
+                <tbody id="otaHistoryBody">
+                  <tr><td colspan="5" class="muted-text">Nenhuma consulta executada ainda.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== ABA 5: INSPETOR REA & COMPATIBILIDADE =================== -->
+        <section class="tab-panel" id="tab-rea" aria-label="Inspetor REA e Compatibilidade">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Matriz Comparativa de Hardware &amp; Evidências REA</h2>
+                <p class="card-sub"><code>biscuit</code> (Dot 2) vs <code>donut</code> (D9N29T) vs <code>crumpet</code> (C78MP8) vs <code>doebrite</code> (36EBT3)</p>
+              </div>
+              <button class="btn btn-sm" type="button" id="reaReloadBtn">Atualizar Matriz</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead id="reaMatrixHead">
+                  <tr><th>Modelo</th><th>Codename</th><th>SoC</th><th>Status</th><th>Observações</th></tr>
+                </thead>
+                <tbody id="reaMatrixBody">
+                  <tr><td colspan="5" class="muted-text">Carregando matriz REA...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Auditor de Bloqueio de Domínios Amazon</h2>
+                  <p class="card-sub">Verifica políticas locais para manter voz e telemetria fora da nuvem Amazon</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="auditDomainsBtn">Executar Auditoria</button>
+              </div>
+              <div id="auditDomainsResult" class="empty-state">Clique em "Executar Auditoria" para chamar <code>POST /api/rea/audit_domains</code>.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Verificador <code>PROBE_FILES</code> (Read-Only)</h2>
+                  <p class="card-sub">Checagem não-destrutiva de artefatos esperados no perfil ativo</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="runProbeBtn">Executar Probe</button>
+              </div>
+              <div id="probeResult" class="empty-state">Clique em "Executar Probe" para chamar <code>POST /api/rea/probe</code>.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Mapa de Reuso dos 5 Repositórios de Referência</h2>
+                <p class="card-sub">Carregado dinamicamente de <code>/api/rea/matrix</code> quando fornecido pelo backend</p>
+              </div>
+            </div>
+            <div class="grid-3" id="reaReposGrid">
+              <div class="empty-state">Aguardando dados do backend...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== ABA 6: ROTINAS & DOCTOR =================== -->
+        <section class="tab-panel" id="tab-doctor" aria-label="Rotinas Locais, Doctor e Logs em Tempo Real">
+          <div class="grid-2" style="margin-bottom:18px;">
+            <!-- Rotinas -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Rotinas Locais</h2>
+                  <p class="card-sub">Automação offline executada diretamente no EchoOS</p>
+                </div>
+              </div>
+              <form class="form-grid" id="routineForm" style="margin-bottom:12px;">
+                <div class="field">
+                  <label for="routineName">Nome da rotina</label>
+                  <input type="text" id="routineName" placeholder="Ex: Modo Noite" required />
+                </div>
+                <div class="field">
+                  <label for="routineAction">Gatilho / Ação</label>
+                  <input type="text" id="routineAction" placeholder="Ex: brightness=20, dnd=true" required />
+                </div>
+                <div class="field" style="justify-content:flex-end;">
+                  <button class="btn btn-primary" type="submit">Criar Rotina</button>
+                </div>
+              </form>
+              <div class="item-list" id="routinesList">
+                <div class="empty-state">Nenhuma rotina cadastrada.</div>
+              </div>
+            </div>
+
+            <!-- echoos-doctor -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Relatório <code>echoos-doctor</code> (Read-Only)</h2>
+                  <p class="card-sub">Diagnóstico de integridade, perfis e serviços locais</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="runDoctorBtn">Executar Doctor</button>
+              </div>
+              <div class="item-list" id="doctorChecksList">
+                <div class="empty-state">Clique em "Executar Doctor" para carregar <code>/api/doctor?format=json</code>.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Logs & Eventos SSE em tempo real -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Console de Eventos &amp; Logs em Tempo Real (SSE)</h2>
+                <p class="card-sub">Stream ao vivo de <code>/api/events</code> + histórico de <code>/api/logs</code></p>
+              </div>
+              <div class="inline-row">
+                <button class="btn btn-sm" type="button" id="refreshLogsBtn">Recarregar Logs</button>
+                <button class="btn btn-sm" type="button" id="clearLogsUiBtn">Limpar Tela</button>
+              </div>
+            </div>
+            <div class="log-feed" id="logFeed" aria-live="polite">
+              <div class="empty-state">Aguardando eventos do servidor...</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

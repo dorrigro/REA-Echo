@@ -1,0 +1,54 @@
+{
+  "profile_id": "sim_desktop",
+  "display_name": "Echo Dot 3 — Simulador Desktop",
+  "model_number": "SIM-D9N29T",
+  "codename": "sim_desktop",
+  "verification_status": "verified",
+  "hardware_target": "donut_d9n29t (emulado)",
+  "notes": "Perfil padrão seguro para execução em Windows/Linux sem hardware físico. Emula anel de 12 LEDs RGB, 4 botões, latch de privacidade, TSL2572 lux, termistor mtktscpu e TAS2770.",
+  "soc": "Host CPU (emulando MT8516 Cortex-A35)",
+  "ram_total_mb": 512,
+  "ram_budget_daemon_mb": 40,
+  "ram_budget_wake_mb": 35,
+  "led_ring": {
+    "driver": "sim_rgb12",
+    "leds": 12,
+    "i2c_path": "virtual://ring/frame",
+    "max_fps": 30,
+    "idle_fps": 12,
+    "gamma": 2.2,
+    "talker_led_zero": 10.5
+  },
+  "audio": {
+    "amplifier": "virtual_tas2770",
+    "speaker_gain_stock": 16,
+    "speaker_gain_max_extra_db": 2,
+    "volume_steps": 30,
+    "mic_capture_hz": 16000,
+    "music_output_hz": 48000,
+    "music_latency_ms": 60,
+    "call_mic_supported": true,
+    "call_echo_cap_db": -30
+  },
+  "sensors": {
+    "light_sensor": "virtual_tsl2572",
+    "night_enter_lux": 15,
+    "night_exit_lux": 30,
+    "night_hysteresis_s": 5,
+    "thermal_type": "mtktscpu"
+  },
+  "capabilities": {
+    "ring_live": true,
+    "privacy_latch": true,
+    "speaker_gain_boost": true,
+    "ota_simulation": true,
+    "flash_allowed": false,
+    "unlock_allowed": false,
+    "protocols": ["esphome", "wyoming", "sendspin", "arbitration"]
+  },
+  "firmware": {
+    "os_label": "EchoOS-Sim-1.0",
+    "cpu_arch": "armv7l",
+    "probe_files": []
+  }
+}

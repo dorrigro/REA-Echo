@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "reverse-engineer-anything": {
+      "commit": "9cbc2ea97ed819a6a61741162f20b65bd6ac0c2e",
+      "computedHash": "3cdb40f33cec1d4cac16686f231a0da189149d4536f73714e6cfeee0ed0bcb1d",
+      "skillPath": ".agents/skills/reverse-engineer-anything/SKILL.md",
+      "source": "morluto/rea",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

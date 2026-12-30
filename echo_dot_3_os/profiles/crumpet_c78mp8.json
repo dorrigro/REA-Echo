@@ -1,0 +1,54 @@
+{
+  "profile_id": "crumpet_c78mp8",
+  "display_name": "Echo Dot 3ª gen refresh (2019–2020) — C78MP8 (crumpet)",
+  "model_number": "C78MP8",
+  "codename": "crumpet",
+  "verification_status": "unsupported",
+  "hardware_target": "C78MP8 — BLOQUEADO / NÃO SUPORTADO",
+  "notes": "No inventário oficial do echo-dot-assist (devices/MODELS.md), o C78MP8 (crumpet) consta como ❌ não suportado / sem exploit público conhecido. NÃO assumir equivalência com o D9N29T (donut): endereços I2C, amplificador, sensores, boot chain e firmware diferem ou não foram validados. Apenas análise documental/simulação é permitida.",
+  "soc": "MediaTek MT8516 (mesma família declarada, revisão/placa distinta — não validado)",
+  "ram_total_mb": 512,
+  "ram_budget_daemon_mb": 40,
+  "ram_budget_wake_mb": 35,
+  "led_ring": {
+    "driver": "UNVERIFIED",
+    "leds": 12,
+    "i2c_path": "UNVERIFIED",
+    "max_fps": 15,
+    "idle_fps": 10,
+    "gamma": 2.2,
+    "talker_led_zero": 10.5
+  },
+  "audio": {
+    "amplifier": "UNVERIFIED",
+    "speaker_gain_stock": 0,
+    "speaker_gain_max_extra_db": 0,
+    "volume_steps": 30,
+    "mic_capture_hz": 16000,
+    "music_output_hz": 48000,
+    "music_latency_ms": 0,
+    "call_mic_supported": false,
+    "call_echo_cap_db": 0
+  },
+  "sensors": {
+    "light_sensor": "UNVERIFIED",
+    "night_enter_lux": 15,
+    "night_exit_lux": 30,
+    "night_hysteresis_s": 5,
+    "thermal_type": "UNVERIFIED"
+  },
+  "capabilities": {
+    "ring_live": false,
+    "privacy_latch": false,
+    "speaker_gain_boost": false,
+    "ota_simulation": false,
+    "flash_allowed": false,
+    "unlock_allowed": false,
+    "protocols": ["esphome", "wyoming"]
+  },
+  "firmware": {
+    "os_label": "UNVERIFIED",
+    "cpu_arch": "armv7l",
+    "probe_files": []
+  }
+}

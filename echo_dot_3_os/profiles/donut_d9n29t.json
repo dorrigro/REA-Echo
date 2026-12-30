@@ -1,0 +1,82 @@
+{
+  "profile_id": "donut_d9n29t",
+  "display_name": "Echo Dot 3ª gen (2018) — D9N29T (donut)",
+  "model_number": "D9N29T",
+  "codename": "donut",
+  "product_device": "donut_puffin",
+  "verification_status": "reference_only",
+  "hardware_target": "D9N29T / Fire OS 6574.1 (NS65741)",
+  "notes": "Suportado pelo projeto de referência echo-dot-assist em hardware físico D9N29T com Fire OS 6574.1 (NS65741). Neste repositório, o adaptador C99 backend_donut.c e o perfil JSON são referências estruturais e NÃO foram executados em um D9N29T físico por este agente.",
+  "soc": "MediaTek MT8516 (ARM Cortex-A35 quad-core)",
+  "ram_total_mb": 512,
+  "ram_budget_daemon_mb": 40,
+  "ram_budget_wake_mb": 35,
+  "led_ring": {
+    "driver": "ISSI IS31FL3236",
+    "leds": 12,
+    "i2c_path": "/sys/bus/i2c/devices/0-003f/frame",
+    "max_fps": 30,
+    "idle_fps": 10,
+    "gamma": 2.2,
+    "talker_led_zero": 10.5
+  },
+  "buttons": {
+    "keypad_dev": "/dev/input/event3",
+    "privacy_state": "/sys/devices/platform/gpio-privacy/state",
+    "privacy_input": "/dev/input/event1",
+    "privacy_latch": true
+  },
+  "audio": {
+    "amplifier": "TI TAS2770 (i2c 2-0044)",
+    "speaker_gain_control": "DAC Playback Volume",
+    "speaker_gain_stock": 16,
+    "speaker_gain_max_extra_db": 2,
+    "mic_adcs": ["TI TLV320AIC3101 (0-0018)", "TI TLV320AIC3101 (0-001a)"],
+    "volume_steps": 30,
+    "mic_capture_hz": 16000,
+    "music_output_hz": 48000,
+    "music_latency_ms": 60,
+    "call_mic_supported": true,
+    "call_echo_cap_db": -30
+  },
+  "bluetooth": {
+    "chip": "MediaTek MT7668 combo",
+    "dev": "/dev/stpbt",
+    "stock_service": "btmanagerd",
+    "sco_pcm_cmd_hex": "72fc040310004a"
+  },
+  "sensors": {
+    "light_sensor": "TSL2572 (/sys/bus/i2c/devices/0-0039/iio:device0/calibrated_lux)",
+    "night_enter_lux": 15,
+    "night_exit_lux": 30,
+    "night_hysteresis_s": 5,
+    "thermal_type": "mtktscpu"
+  },
+  "capabilities": {
+    "ring_live": true,
+    "privacy_latch": true,
+    "speaker_gain_boost": true,
+    "ota_simulation": true,
+    "flash_allowed": false,
+    "unlock_allowed": false,
+    "protocols": ["esphome", "wyoming", "sendspin", "arbitration"]
+  },
+  "daemon_security": {
+    "user": "puffin",
+    "groups": ["aipc", "audio", "system", "inet", "shell", "dbus", "ace_group", "ace_kvstore", "input", "net_bt_stack", "drmrpc", "keystore"],
+    "alexa_prop": "com.amazon.puffin.PUFFIN_START",
+    "update_uid": "ace_otad"
+  },
+  "firmware": {
+    "os_label": "NS65741",
+    "cpu_arch": "armv7l",
+    "expected_sha256": "ac22b78cf94c2ebacfa90447b770b803d9f72f35858d5218975d97fea95a0245",
+    "probe_files": [
+      "lib/libmixerAPI.so",
+      "lib/libpryon.so",
+      "lib/libasp.so",
+      "bin/mixer",
+      "bin/PuffinApp"
+    ]
+  }
+}
